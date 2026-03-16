@@ -2,6 +2,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
+
 df = pd.read_csv("house_prices.csv")
 
 # Display the first 5 rows of the DataFrame
@@ -14,9 +15,11 @@ df.describe()
 df.dtypes
 # Show where and how many missing values are in data set
 df.isnull().sum()
+def preprocess_data(df):
+    # Calculate the median of the 'condition' field and fill missing values in “condition” with it
+    df['condition'] = df['condition'].fillna(df['condition'].median())
+    return df
 
-# Calculate the median of the 'condition' field and fill missing values in “condition” with it
-df['condition'] = df['condition'].fillna(df['condition'].median())
 # Display the DataFrame head (after filling in code in the above line)
 df.head()
 # Select relevant features and target variable
@@ -26,18 +29,22 @@ y = df['price']
 print(f'Shape of X: {X.shape}')
 print(f'Shape of y: {y.shape}')
 
-# Split the data
-X_train, X_test, y_train, y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+def split_data(x,y):
+    # Split the data
+    return train_test_split(X,y,test_size=0.2,random_state=42)
+
 
 # Check shape of splits
 print(f'Shape of X_train: {X_train.shape}')
 print(f'Shape of X_test: {X_test.shape}')
 
-# Create an instance of the LinearRegression model
-model = LinearRegression()
+def train_data(x_train,y_train):
+    # Create an instance of the LinearRegression model
+    model = LinearRegression()
+    # Fit the model
+    model.fit(x_train, y_train)
+    return model
 
-# Fit the model
-model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
 
@@ -63,3 +70,7 @@ residuals = y_test - y_pred
 print(f'Residual mean: {residuals.mean()}')
 
 print(f'Residual std deviation: {residuals.std()}')
+
+coefficients = pd.DataFrame({"Feature": X.columns, "Coefficient": model.coef_})
+comparison = pd.DataFrame({"Actual:": y_test, "Predicted:": y_pred})
+print(comparison.head())
